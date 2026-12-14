@@ -11,6 +11,8 @@ set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+option(BASECLASSES_ENABLE_STATIC_CRT "enable static link crt" OFF)
+
 set(BASECLASSES_DIR ${CMAKE_CURRENT_SOURCE_DIR}/baseclasses)
 
 add_library(strmbase STATIC
@@ -50,3 +52,7 @@ add_library(strmbase STATIC
 target_include_directories(strmbase PUBLIC $<BUILD_INTERFACE:${BASECLASSES_DIR}>)
 target_link_libraries(strmbase PRIVATE strmiids winmm)
 target_compile_definitions(strmbase PRIVATE STRMBASE_BUILD)
+
+if(BASECLASSES_ENABLE_STATIC_CRT AND (CMAKE_CXX_COMPILER_ID MATCHES "MSVC" OR CMAKE_CXX_SIMULATE_ID MATCHES "MSVC"))
+    set_target_properties(strmbase PROPERTIES MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
