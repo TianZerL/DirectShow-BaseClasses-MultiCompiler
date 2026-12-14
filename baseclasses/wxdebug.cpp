@@ -1169,60 +1169,34 @@ CDisp::CDisp(CRefTime llTime)
 
 #endif // __STREAMS__
 
-void CDisp::init(IPin* pPin)
+
+/*  Display pin */
+CDisp::CDisp(IPin *pPin)
 {
     PIN_INFO pi;
     TCHAR str[MAX_PIN_NAME];
     CLSID clsid;
 
     if (pPin) {
-        pPin->QueryPinInfo(&pi);
-        pi.pFilter->GetClassID(&clsid);
-        QueryPinInfoReleaseFilter(pi);
-#ifndef UNICODE
-        WideCharToMultiByte(GetACP(), 0, pi.achName, lstrlenW(pi.achName) + 1,
-            str, MAX_PIN_NAME, NULL, NULL);
-#else
-        (void)StringCchCopy(str, NUMELMS(str), pi.achName);
-#endif
-    }
-    else {
-        (void)StringCchCopy(str, NUMELMS(str), TEXT("NULL IPin"));
+       pPin->QueryPinInfo(&pi);
+       pi.pFilter->GetClassID(&clsid);
+       QueryPinInfoReleaseFilter(pi);
+      #ifndef UNICODE
+       WideCharToMultiByte(GetACP(), 0, pi.achName, lstrlenW(pi.achName) + 1,
+                           str, MAX_PIN_NAME, NULL, NULL);
+      #else
+       (void)StringCchCopy(str, NUMELMS(str), pi.achName);
+      #endif
+    } else {
+       (void)StringCchCopy(str, NUMELMS(str), TEXT("NULL IPin"));
     }
 
-    m_pString = (PTCHAR) new TCHAR[lstrlen(str) + 64];
+    m_pString = (PTCHAR) new TCHAR[lstrlen(str)+64];
     if (!m_pString) {
-        return;
+	return;
     }
 
     (void)StringCchPrintf(m_pString, lstrlen(str) + 64, TEXT("%hs(%s)"), GuidNames[clsid], str);
-}
-void CDisp::init(IBaseFilter* pFilter)
-{
-    FILTER_INFO fi;
-    HRESULT hr = pFilter->QueryFilterInfo(&fi);
-    if (SUCCEEDED(hr))
-    {
-        QueryFilterInfoReleaseGraph(fi);
-
-        size_t len = lstrlenW(fi.achName) + 1;
-
-        m_pString = new TCHAR[len];
-        if (m_pString)
-        {
-#ifdef UNICODE
-            (void)StringCchCopy(m_pString, len, fi.achName);
-#else
-            (void)StringCchPrintf(m_pString, len, "%S", fi.achName);
-#endif
-        }
-    }
-}
-
-/*  Display pin */
-CDisp::CDisp(IPin *pPin)
-{
-    init(pPin);
 }
 
 /*  Display filter or pin */
@@ -1232,8 +1206,27 @@ CDisp::CDisp(IUnknown *pUnk)
     HRESULT hr = pUnk->QueryInterface(IID_IBaseFilter, (void **)&pf);
     if(SUCCEEDED(hr))
     {
-        init(pf);
+        FILTER_INFO fi;
+        hr = pf->QueryFilterInfo(&fi);
+        if(SUCCEEDED(hr))
+        {
+            QueryFilterInfoReleaseGraph(fi);
+
+            size_t len = lstrlenW(fi.achName)  + 1;
+
+            m_pString = new TCHAR[len];
+            if(m_pString)
+            {
+#ifdef UNICODE
+                (void)StringCchCopy(m_pString, len, fi.achName);
+#else
+                (void)StringCchPrintf(m_pString, len, "%S", fi.achName);
+#endif
+            }
+        }
+
         pf->Release();
+
         return;
     }
 
@@ -1241,8 +1234,7 @@ CDisp::CDisp(IUnknown *pUnk)
     hr = pUnk->QueryInterface(IID_IPin, (void **)&pp);
     if(SUCCEEDED(hr))
     {
-        // C++ prohibits calling other constructors in the constructor.
-        init(pp);
+        CDisp::CDisp(pp);
         pp->Release();
         return;
     }

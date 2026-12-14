@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // File: MType.cpp
 //
-// Desc: DirectShow base classes - implements a class that holds and
+// Desc: DirectShow base classes - implements a class that holds and 
 //       manages media type information.
 //
 // Copyright (c) 1992-2001 Microsoft Corporation.  All rights reserved.
@@ -11,8 +11,6 @@
 // helper class that derived pin objects can use to compare media
 // types etc. Has same data members as the struct AM_MEDIA_TYPE defined
 // in the streams IDL file, but also has (non-virtual) functions
-
-#include <algorithm>
 
 #include <streams.h>
 #include <mmreg.h>
@@ -124,7 +122,7 @@ CMediaType::Set(const AM_MEDIA_TYPE& rt)
         }
     }
 
-    return S_OK;
+    return S_OK;    
 }
 
 
@@ -282,7 +280,7 @@ CMediaType::ReallocFormatBuffer(ULONG length)
 
     if (cbFormat != 0) {
         ASSERT(pbFormat);
-        memcpy(pNewFormat,pbFormat, (std::min)(length,cbFormat));
+        memcpy(pNewFormat,pbFormat,min(length,cbFormat));
         CoTaskMemFree((PVOID)pbFormat);
     }
 

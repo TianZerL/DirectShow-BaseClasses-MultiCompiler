@@ -6,7 +6,6 @@
 // Copyright (c) 1992-2001 Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------------------------
 
-#include <algorithm>
 
 #include <streams.h>
 #include <limits.h>
@@ -69,9 +68,9 @@ CBaseReferenceClock::~CBaseReferenceClock()
 // A derived class may supply a hThreadEvent if it has its own thread that will take care
 // of calling the schedulers Advise method.  (Refere to CBaseReferenceClock::AdviseThread()
 // to see what such a thread has to do.)
-CBaseReferenceClock::CBaseReferenceClock( __in_opt LPCTSTR pName,
-                                          __inout_opt LPUNKNOWN pUnk,
-                                          __inout HRESULT *phr,
+CBaseReferenceClock::CBaseReferenceClock( __in_opt LPCTSTR pName, 
+                                          __inout_opt LPUNKNOWN pUnk, 
+                                          __inout HRESULT *phr, 
                                           __inout_opt CAMSchedule * pShed )
 : CUnknown( pName, pUnk )
 , m_rtLastGotTime(0)
@@ -380,7 +379,7 @@ HRESULT CBaseReferenceClock::SetDefaultTimerResolution(
         DWORD dwMinResolution = (TIMERR_NOERROR == timeGetDevCaps(&tc, sizeof(tc)))
                             ? tc.wPeriodMin
                             : 1;
-        DWORD dwResolution = (std::max)( dwMinResolution, DWORD(timerResolution / 10000) );
+        DWORD dwResolution = max( dwMinResolution, DWORD(timerResolution / 10000) );
         if( dwResolution != m_TimerResolution ) {
             timeEndPeriod(m_TimerResolution);
             m_TimerResolution = dwResolution;

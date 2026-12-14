@@ -305,8 +305,6 @@ public:
 #ifdef __STREAMS__
     CDisp(CRefTime t);          // Display a Reference Time
 #endif
-    void init(IPin* pPin);
-    void init(IBaseFilter* pPin);
     CDisp(IPin *pPin);          // Display a pin as {filter clsid}(pin name)
     CDisp(IUnknown *pUnk);      // Display a filter or pin
 #endif // __strmif_h__

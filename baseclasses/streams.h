@@ -48,7 +48,7 @@
    #define NUMELMS(aa) (sizeof(aa)/sizeof((aa)[0]))
 #else
    #define NUMELMS(aa) ARRAYSIZE(aa)
-#endif
+#endif   
 #endif
 
 ///////////////////////////////////////////////////////////////////////////
@@ -117,7 +117,7 @@ typedef struct {
 #ifndef DWLP_MSGRESULT
   #define DWLP_MSGRESULT  0
 #endif
-#ifndef DWLP_DLGPROC
+#ifndef DWLP_DLGPROC 
   #define DWLP_DLGPROC    DWLP_MSGRESULT + sizeof(LRESULT)
 #endif
 #ifndef DWLP_USER
@@ -148,87 +148,6 @@ LONG_PTR _SetWindowLongPtr(HWND hwnd, int nIndex, T p)
 // End Platform SDK definitions
 ///////////////////////////////////////////////////////////////////////////
 
-#ifdef __MINGW32__
-
-#include <intsafe.h>
-#include <sal.h>
-#define __in
-#define __out
-#define __deref_in
-#define __deref_inout_opt
-#define __in_bcount_opt(x)
-#define __in_ecount_opt(x)
-#define __field_ecount_opt(x)
-#define __deref_out_range(x, y)
-#define __out_range(x, y)
-#define __control_entrypoint(x)
-#define __success(x)
-#define AM_NOVTABLE
-#define __AMVIDEO__
-#define WIDTHBYTES(bits) ((DWORD)(((bits)+31) & (~31)) / 8)
-#define DIBWIDTHBYTES(bi) (DWORD)WIDTHBYTES((DWORD)(bi).biWidth * (DWORD)(bi).biBitCount)
-#define _DIBSIZE(bi) (DIBWIDTHBYTES(bi) * (DWORD)(bi).biHeight)
-#define DIBSIZE(bi) ((bi).biHeight < 0 ? (-1)*(_DIBSIZE(bi)) : _DIBSIZE(bi))
-#define TRUECOLOR(pbmi) ((TRUECOLORINFO *)(((LPBYTE)&((pbmi)->bmiHeader)) + (pbmi)->bmiHeader.biSize))
-#define COLORS(pbmi) ((RGBQUAD *)(((LPBYTE)&((pbmi)->bmiHeader)) + (pbmi)->bmiHeader.biSize))
-#define BITMASKS(pbmi) ((DWORD *)(((LPBYTE)&((pbmi)->bmiHeader)) + (pbmi)->bmiHeader.biSize))
-#define SIZE_EGA_PALETTE (iEGA_COLORS * sizeof(RGBQUAD))
-#define SIZE_PALETTE (iPALETTE_COLORS * sizeof(RGBQUAD))
-#define SIZE_MASKS (iMASK_COLORS * sizeof(DWORD))
-#define SIZE_PREHEADER (FIELD_OFFSET(VIDEOINFOHEADER,bmiHeader))
-#define SIZE_VIDEOHEADER (sizeof(BITMAPINFOHEADER) + SIZE_PREHEADER)
-#define PALETTISED(pbmi) ((pbmi)->bmiHeader.biBitCount <= iPALETTE)
-#define PALETTE_ENTRIES(pbmi) ((DWORD) 1 << (pbmi)->bmiHeader.biBitCount)
-#define HEADER(pVideoInfo) (&(((VIDEOINFOHEADER *) (pVideoInfo))->bmiHeader))
-
-__inline HRESULT SAFE_DIBWIDTHBYTES(_In_ const BITMAPINFOHEADER *pbi, _Out_ DWORD *pcbWidth)
-{
-    DWORD dw;
-    HRESULT hr;
-    if (pbi->biWidth < 0 || pbi->biBitCount <= 0) {
-        return E_INVALIDARG;
-    }
-    //  Calculate width in bits
-    hr = DWordMult((DWORD)pbi->biWidth, (DWORD)pbi->biBitCount, &dw);
-    if (FAILED(hr)) {
-        return hr;
-    }
-    //  Round up to bytes
-    dw = (dw & 7) ? dw / 8 + 1: dw / 8;
-
-    //  Round up to a multiple of 4 bytes
-    if (dw & 3) {
-        dw += 4 - (dw & 3);
-    }
-
-    *pcbWidth = dw;
-    return S_OK;
-}
-__inline HRESULT SAFE_DIBSIZE(_In_ const BITMAPINFOHEADER *pbi, _Out_ DWORD *pcbSize)
-{
-    DWORD dw;
-    DWORD dwWidthBytes;
-    HRESULT hr;
-    if (pbi->biHeight == 0x80000000) {
-        return E_INVALIDARG;
-    }
-    hr = SAFE_DIBWIDTHBYTES(pbi, &dwWidthBytes);
-    if (FAILED(hr)) {
-        return hr;
-    }
-    dw = abs(pbi->biHeight);
-    hr = DWordMult(dw, dwWidthBytes, &dw);
-    if (FAILED(hr)) {
-        return hr;
-    }
-    *pcbSize = dw;
-    return S_OK;
-}
-
-extern "C" const GUID DECLSPEC_SELECTANY MEDIASUBTYPE_P010 = {808530000, 0x0000, 0x0010, {0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71} };
-extern "C" const GUID DECLSPEC_SELECTANY MEDIASUBTYPE_P016 = {909193296, 0x0000, 0x0010, {0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71} };
-
-#endif
 
 #include <strmif.h>     // Generated IDL header file for streams interfaces
 #include <intsafe.h>    // required by amvideo.h
@@ -273,23 +192,7 @@ extern "C" const GUID DECLSPEC_SELECTANY MEDIASUBTYPE_P016 = {909193296, 0x0000,
 #include <edevdefs.h>   // External device control interface defines
 #include <audevcod.h>   // audio filter device error event codes
 
-#if !defined(STRMBASE_BUILD) && defined(__MINGW32__)
 
-#undef __in
-#undef __out
-#undef __deref_in
-#undef __deref_inout_opt
-#undef __in_bcount_opt
-#undef __in_ecount_opt
-#undef __field_ecount_opt
-#undef __deref_out_range
-#undef __out_range
-#undef __control_entrypoint
-#undef __success
-#undef AM_NOVTABLE
-#undef __AMVIDEO__
-
-#endif
 
 #else
     #ifdef DEBUG

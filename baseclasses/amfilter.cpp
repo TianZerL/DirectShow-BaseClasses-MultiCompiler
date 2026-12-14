@@ -27,8 +27,6 @@
 //=====================================================================
 //=====================================================================
 
-#include <algorithm>
-
 #include <streams.h>
 #include <strsafe.h>
 
@@ -1060,7 +1058,7 @@ CEnumPins::Release()
    interface that initially has the same state. Since we are taking a snapshot
    of an object (current position and all) we must lock access at the start */
 
-STDMETHODIMP
+STDMETHODIMP 
 CEnumPins::Clone(__deref_out IEnumPins **ppEnum)
 {
     CheckPointer(ppEnum,E_POINTER);
@@ -1072,7 +1070,7 @@ CEnumPins::Clone(__deref_out IEnumPins **ppEnum)
         *ppEnum = NULL;
         hr =  VFW_E_ENUM_OUT_OF_SYNC;
     } else {
-        *ppEnum = new CEnumPins(m_pFilter,
+        *ppEnum = new CEnumPins(m_pFilter, 
                                 this);
         if (*ppEnum == NULL) {
             hr = E_OUTOFMEMORY;
@@ -3710,7 +3708,7 @@ STDMETHODIMP CMediaSample::GetProperties(
         CheckPointer(pbProperties, E_POINTER);
         //  Return generic stuff up to the length
         AM_SAMPLE2_PROPERTIES Props;
-        Props.cbData     = (std::min)(static_cast<decltype(sizeof(Props))>(cbProperties), sizeof(Props));
+        Props.cbData     = min(cbProperties, sizeof(Props));
         Props.dwSampleFlags = m_dwFlags & ~Sample_MediaTimeValid;
         Props.dwTypeSpecificFlags = m_dwTypeSpecificFlags;
         Props.pbBuffer   = m_pBuffer;

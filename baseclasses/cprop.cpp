@@ -6,7 +6,6 @@
 // Copyright (c) 1992-2001 Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------------------------
 
-#include <algorithm>
 
 #include <streams.h>
 
@@ -55,7 +54,7 @@ STDMETHODIMP_(ULONG) CBasePropertyPage::NonDelegatingAddRef()
 {
     LONG lRef = InterlockedIncrement(&m_cRef);
     ASSERT(lRef > 0);
-    return (std::max)(ULONG(m_cRef),1ul);
+    return max(ULONG(m_cRef),1ul);
 }
 
 
@@ -74,7 +73,7 @@ STDMETHODIMP_(ULONG) CBasePropertyPage::NonDelegatingRelease()
         return ULONG(0);
     } else {
         //  Don't touch m_cRef again here!
-        return (std::max)(ULONG(lRef),1ul);
+        return max(ULONG(lRef),1ul);
     }
 }
 
@@ -378,7 +377,7 @@ INT_PTR CBasePropertyPage::OnReceiveMessage(HWND hwnd,UINT uMsg,WPARAM wParam,LP
               }
         }
     }
-
+		
     return DefWindowProc(hwnd,uMsg,wParam,lParam);
 }
 

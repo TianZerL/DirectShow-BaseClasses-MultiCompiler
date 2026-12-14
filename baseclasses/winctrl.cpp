@@ -6,7 +6,6 @@
 // Copyright (c) 1992-2001 Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------------------------
 
-#include <algorithm>
 
 #include <streams.h>
 #include <intsafe.h>
@@ -1238,7 +1237,7 @@ STDMETHODIMP CBaseControlVideo::GetVideoPaletteEntries(long StartIndex,
     // Correct the number we can retrieve
 
     LONG Available = (LONG) pHeader->biClrUsed - StartIndex;
-    *pRetrieved = (std::max)(0l,(std::min)(Available,Entries));
+    *pRetrieved = max(0,min(Available,Entries));
     if (*pRetrieved == 0) {
         return S_FALSE;
     }

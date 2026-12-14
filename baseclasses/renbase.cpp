@@ -202,7 +202,7 @@ void CBaseRenderer::DisplayRendererState()
 
     DbgLog((LOG_TIMING, 1, TEXT("End of stream timer %x"),m_EndOfStreamTimer));
 
-    DbgLog((LOG_TIMING, 1, TEXT("Deliver time %s"),(LPCTSTR)CDisp((LONGLONG)m_SignalTime)));
+    DbgLog((LOG_TIMING, 1, TEXT("Deliver time %s"),CDisp((LONGLONG)m_SignalTime)));
 
 
     // Should never timeout during a flushing state
@@ -211,7 +211,7 @@ void CBaseRenderer::DisplayRendererState()
     DbgLog((LOG_TIMING, 1, TEXT("Flushing sanity check %d"),bFlushing));
 
     // Display the time we were told to start at
-    DbgLog((LOG_TIMING, 1, TEXT("Last run time %s"),(LPCTSTR)CDisp((LONGLONG)m_tStart.m_time)));
+    DbgLog((LOG_TIMING, 1, TEXT("Last run time %s"),CDisp((LONGLONG)m_tStart.m_time)));
 
     // Have we got a reference clock
     if (m_pClock == NULL) return;
@@ -224,7 +224,7 @@ void CBaseRenderer::DisplayRendererState()
 
     // Display the current time from the clock
 
-    DbgLog((LOG_TIMING, 1, TEXT("Clock time %s"),(LPCTSTR)CDisp((LONGLONG)CurrentTime.m_time)));
+    DbgLog((LOG_TIMING, 1, TEXT("Clock time %s"),CDisp((LONGLONG)CurrentTime.m_time)));
 
     DbgLog((LOG_TIMING, 1, TEXT("Time difference %dms"),Offset.Millisecs()));
 
@@ -1043,7 +1043,7 @@ HRESULT CBaseRenderer::PrepareReceive(IMediaSample *pMediaSample)
 
     // Check our flushing and filter state
 
-    // This function must hold the interface lock because it calls
+    // This function must hold the interface lock because it calls 
     // CBaseInputPin::Receive() and CBaseInputPin::Receive() uses
     // CBasePin::m_bRunTimeError.
     HRESULT hr = m_pInputPin->CBaseInputPin::Receive(pMediaSample);
@@ -1648,9 +1648,9 @@ STDMETHODIMP CRendererInputPin::Receive(IMediaSample *pSample)
             CAutoLock cRendererLock(&m_pRenderer->m_InterfaceLock);
 
             // We do not report errors which occur while the filter is stopping,
-            // flushing or if the m_bAbort flag is set .  Errors are expected to
-            // occur during these operations and the streaming thread correctly
-            // handles the errors.
+            // flushing or if the m_bAbort flag is set .  Errors are expected to 
+            // occur during these operations and the streaming thread correctly 
+            // handles the errors.  
             if (!IsStopped() && !IsFlushing() && !m_pRenderer->m_bAbort && !m_bRunTimeError) {
 
                 // EC_ERRORABORT's first parameter is the error which caused
@@ -1664,7 +1664,7 @@ STDMETHODIMP CRendererInputPin::Receive(IMediaSample *pSample)
                         m_pRenderer->NotifyEndOfStream();
                     }
                 }
-
+    
                 m_bRunTimeError = TRUE;
             }
         }
@@ -1735,7 +1735,7 @@ HRESULT CRendererInputPin::Active()
 
 HRESULT CRendererInputPin::Inactive()
 {
-    // The caller must hold the interface lock because
+    // The caller must hold the interface lock because 
     // this function uses m_bRunTimeError.
     ASSERT(CritCheckIn(&m_pRenderer->m_InterfaceLock));
 
